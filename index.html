@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Montserrat:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1080px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0d1117;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .canvas {
+    width: 1080px;
+    height: 1080px;
+    background: #0d1117;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Grid Background */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* Glow circles */
+  .glow-top {
+    position: absolute;
+    top: -200px;
+    right: -100px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,107,0,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .glow-bottom {
+    position: absolute;
+    bottom: -200px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255,107,0,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  /* Corner accents */
+  .corner-tl {
+    position: absolute;
+    top: 0; left: 0;
+    width: 120px; height: 120px;
+    border-top: 3px solid #FF6B00;
+    border-left: 3px solid #FF6B00;
+  }
+
+  .corner-tr {
+    position: absolute;
+    top: 0; right: 0;
+    width: 120px; height: 120px;
+    border-top: 3px solid #FF6B00;
+    border-right: 3px solid #FF6B00;
+  }
+
+  .corner-bl {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 120px; height: 120px;
+    border-bottom: 3px solid #FF6B00;
+    border-left: 3px solid #FF6B00;
+  }
+
+  .corner-br {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 120px; height: 120px;
+    border-bottom: 3px solid #FF6B00;
+    border-right: 3px solid #FF6B00;
+  }
+
+  /* Dot pattern */
+  .dot-pattern {
+    position: absolute;
+    top: 80px; left: 60px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+    opacity: 0.25;
+  }
+
+  .dot {
+    width: 4px; height: 4px;
+    background: #FF6B00;
+    border-radius: 50%;
+  }
+
+  .dot-pattern-right {
+    position: absolute;
+    bottom: 80px; right: 60px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+    opacity: 0.25;
+  }
+
+  /* Main content */
+  .content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 60px;
+  }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,107,0,0.1);
+    border: 1.5px solid rgba(255,107,0,0.5);
+    color: #FF6B00;
+    padding: 10px 28px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 50px;
+  }
+
+  .badge-dot {
+    width: 8px; height: 8px;
+    background: #FF6B00;
+    border-radius: 50%;
+  }
+
+  /* Logo */
+  .logo {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 100px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 20px;
+    letter-spacing: -2px;
+  }
+
+  .logo .orange { color: #FF6B00; }
+  .logo .white { color: #ffffff; }
+
+  /* Underline */
+  .logo-line {
+    width: 160px;
+    height: 4px;
+    background: linear-gradient(90deg, #FF6B00, rgba(255,107,0,0.2));
+    border-radius: 4px;
+    margin: 0 auto 50px;
+  }
+
+  /* Sub heading */
+  .sub-heading {
+    font-size: 28px;
+    color: #8b949e;
+    font-weight: 400;
+    line-height: 1.6;
+    margin-bottom: 70px;
+    max-width: 700px;
+  }
+
+  .sub-heading strong {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* Cards row */
+  .cards-row {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 70px;
+  }
+
+  .card {
+    background: rgba(255,107,0,0.06);
+    border: 1.5px solid rgba(255,107,0,0.2);
+    border-radius: 20px;
+    padding: 32px 36px;
+    width: 220px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #FF6B00, transparent);
+  }
+
+  .card-icon {
+    font-size: 44px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .card-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .card-sub {
+    font-size: 15px;
+    color: #8b949e;
+    font-weight: 400;
+  }
+
+  /* Handle */
+  .handle {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    color: #FF6B00;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* Horizontal line */
+  .h-line {
+    width: 600px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,107,0,0.3), transparent);
+    margin-bottom: 28px;
+  }
+
+  /* Side decorations */
+  .side-line-left {
+    position: absolute;
+    left: 55px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 300px;
+    background: linear-gradient(180deg, transparent, rgba(255,107,0,0.4), transparent);
+  }
+
+  .side-line-right {
+    position: absolute;
+    right: 55px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 300px;
+    background: linear-gradient(180deg, transparent, rgba(255,107,0,0.4), transparent);
+  }
+
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- Background -->
+  <div class="grid-bg"></div>
+  <div class="glow-top"></div>
+  <div class="glow-bottom"></div>
+
+  <!-- Corners -->
+  <div class="corner-tl"></div>
+  <div class="corner-tr"></div>
+  <div class="corner-bl"></div>
+  <div class="corner-br"></div>
+
+  <!-- Side lines -->
+  <div class="side-line-left"></div>
+  <div class="side-line-right"></div>
+
+  <!-- Dot patterns -->
+  <div class="dot-pattern">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+
+  <div class="dot-pattern-right">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <div class="badge">
+      <div class="badge-dot"></div>
+      WHO WE ARE
+      <div class="badge-dot"></div>
+    </div>
+
+    <div class="logo">
+      <span class="orange">Learnify</span><span class="white">Tech</span>
+    </div>
+
+    <div class="logo-line"></div>
+
+    <div class="sub-heading">
+      We are building <strong>Algeria's first</strong><br>
+      real learning platform
+    </div>
+
+    <div class="cards-row">
+      <div class="card">
+        <span class="card-icon">🎓</span>
+        <div class="card-title">Learn</div>
+        <div class="card-sub">Real Skills</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">👨‍🏫</span>
+        <div class="card-title">Teach</div>
+        <div class="card-sub">Share Knowledge</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">💰</span>
+        <div class="card-title">Earn</div>
+        <div class="card-sub">Real Income</div>
+      </div>
+    </div>
+
+    <div class="h-line"></div>
+    <div class="handle">@learnifytech</div>
+
+  </div>
+
+</div>
+</body>
+</html>
